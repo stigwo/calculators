@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Professional Bread Dough Calculator | Baker's Percentage</title>
+    <meta name="description" content="Professional bread dough calculator using baker's percentage. Calculate exact ingredient weights for Sourdough, Baguette, Ciabatta, Brioche, Challah, and more.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #fef7e8 0%, #f0e6d8 100%);
+            min-height: 100vh;
+            padding: 40px 24px;
+            color: #2c2418;
+        }
+
+        .page-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #c47a2e 0%, #8b5e2e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #6b5a4a;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #5c3d2e;
+            color: white;
+            padding: 20px 28px;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .card-header p {
+            opacity: 0.7;
+            font-size: 0.75rem;
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .reset-btn {
+            background: #8b5e2e;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: white;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #6b4420;
+        }
+
+        .bread-type-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .bread-badge {
+            background: #f0ebe4;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #6b5a4a;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .bread-badge.active {
+            background: #c47a2e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(196,122,46,0.3);
+        }
+
+        .ferment-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .ferment-card {
+            flex: 1;
+            background: #f8f3ed;
+            border-radius: 20px;
+            padding: 14px 18px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .ferment-card.selected {
+            border-color: #c47a2e;
+            background: #fff5ed;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .ferment-card h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .ferment-card p {
+            font-size: 0.65rem;
+            color: #6b5a4a;
+            margin-bottom: 8px;
+        }
+
+        .yeast-range {
+            background: #e8dfd3;
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 0.6rem;
+            font-family: monospace;
+            display: inline-block;
+        }
+
+        .cold-time-row {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #ddd0bc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cold-time-row label {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .cold-time-row select {
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #ddd0bc;
+            background: white;
+            font-size: 0.75rem;
+            font-family: inherit;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #6b5a4a;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            border: 2px solid #e8dfd3;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #c47a2e;
+        }
+
+        .yeast-hint {
+            font-size: 0.55rem;
+            color: #8b5e2e;
+            margin-top: 4px;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #2a1e14 0%, #1a120a 100%);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .results h3 {
+            color: #e8d5b5;
+            font-size: 1rem;
+            margin-bottom: 18px;
+        }
+
+        .ingredient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .ingredient-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: center;
+            transition: transform 0.1s;
+        }
+
+        .ingredient-card .label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b8a87c;
+            margin-bottom: 4px;
+        }
+
+        .ingredient-card .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            font-family: monospace;
+        }
+
+        .ingredient-card .unit {
+            font-size: 0.6rem;
+            color: #b8a87c;
+            margin-left: 2px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.7rem;
+            color: #c8bc9a;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.65rem;
+            color: #6b5a4a;
+        }
+
+        @media (max-width: 600px) {
+            .card-body {
+                padding: 18px;
+            }
+            .ingredient-card .value {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-container">
+    <div class="header">
+        <h1>🥖 Professional Bread Dough Calculator</h1>
+        <p>Baker's Percentage Method · 9 Bread Types · Eggs Added · Minimum 1000g Flour</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>⚙️ Bread Configuration</h2>
+            <p>Select bread type · Adjust parameters · Get precise recipe</p>
+        </div>
+        <div class="card-body">
+            <div class="top-bar">
+                <button id="resetAllBtn" class="reset-btn">⟳ Reset to Defaults</button>
+            </div>
+
+            <div class="bread-type-badges">
+                <button class="bread-badge" data-bread="white">🍞 White Sandwich</button>
+                <button class="bread-badge" data-bread="sourdough">🥨 Sourdough</button>
+                <button class="bread-badge active" data-bread="baguette">🥖 Baguette</button>
+                <button class="bread-badge" data-bread="ciabatta">🇮🇹 Ciabatta</button>
+                <button class="bread-badge" data-bread="wholewheat">🌾 Whole Wheat</button>
+                <button class="bread-badge" data-bread="rye">🪨 Rye</button>
+                <button class="bread-badge" data-bread="brioche">🧈 Brioche</button>
+                <button class="bread-badge" data-bread="challah">✡️ Challah</button>
+                <button class="bread-badge" data-bread="focaccia">🧂 Focaccia</button>
+            </div>
+
+            <div class="ferment-row" id="fermentSelector">
+                <div class="ferment-card cold selected" data-ferment="cold">
+                    <h4>❄️ Cold Fermentation (Retard)</h4>
+                    <p>12-72 hours in refrigerator</p>
+                    <span class="yeast-range">Yeast: 0.2–0.5%</span>
+                    <div class="cold-time-row" id="coldTimeRow">
+                        <label>📅 Time:</label>
+                        <select id="coldDaysSelect">
+                            <option value="12" selected>12 hours ★</option>
+                            <option value="24">24 hours (1 day)</option>
+                            <option value="48">48 hours (2 days)</option>
+                            <option value="72">72 hours (3 days)</option>
+                        </select>
+                        <span style="font-size:0.55rem;">+ final RT proof 1-3h</span>
+                    </div>
+                </div>
+                <div class="ferment-card rt" data-ferment="same-day">
+                    <h4>🔥 Same-Day / Room Temp</h4>
+                    <p>2-6 hours at room temperature</p>
+                    <span class="yeast-range">Yeast: 0.8–2.0%</span>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>⚖️ Total Dough Weight (grams)</label>
+                    <input type="number" id="totalDough" value="1600" step="50">
+                </div>
+                <div class="input-group">
+                    <label>💧 Hydration (%)</label>
+                    <input type="number" id="hydration" value="65" step="1" min="50" max="85">
+                </div>
+                <div class="input-group">
+                    <label>🧂 Salt (%)</label>
+                    <input type="number" id="salt" value="2.0" step="0.1" min="1.5" max="3">
+                </div>
+                <div class="input-group">
+                    <label>🦠 Yeast (%)*</label>
+                    <input type="number" id="yeastOverride" value="" step="0.1" placeholder="Auto">
+                    <div id="yeastHint" class="yeast-hint">Auto: 0.35% (12h cold)</div>
+                </div>
+                <div class="input-group">
+                    <label>🫗 Fat / Oil (%)</label>
+                    <input type="number" id="fat" value="2" step="0.5" min="0" max="15">
+                </div>
+                <div class="input-group">
+                    <label>🥚 Eggs (%)</label>
+                    <input type="number" id="eggs" value="0" step="5" min="0" max="30">
+                </div>
+                <div class="input-group">
+                    <label>🍬 Sugar (%)</label>
+                    <input type="number" id="sugar" value="1" step="0.5" min="0" max="15">
+                </div>
+            </div>
+
+            <div class="results">
+                <h3>📋 Bread Recipe — All weights in grams</h3>
+                <div class="ingredient-grid" id="ingredientGrid"></div>
+                <div class="info-row" id="infoRow"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>Baker's percentage guide:</strong> Flour = 100%. All other ingredients are relative to flour weight.<br>
+        Hydration ranges: Baguette 65-70% | Ciabatta 75-85% | White bread 60-65% | Brioche 50-55%<br>
+        <strong>Eggs:</strong> Brioche (20-30%), Challah (15-25%), enriched doughs. 1 large egg ≈ 50g.<br>
+        Longer cold fermentation = less yeast. Always add a final room temperature proof after shaping.</p>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const totalDoughInput = document.getElementById('totalDough');
+    const hydrationInput = document.getElementById('hydration');
+    const saltInput = document.getElementById('salt');
+    const yeastOverride = document.getElementById('yeastOverride');
+    const fatInput = document.getElementById('fat');
+    const eggsInput = document.getElementById('eggs');
+    const sugarInput = document.getElementById('sugar');
+    const ingredientGrid = document.getElementById('ingredientGrid');
+    const infoRow = document.getElementById('infoRow');
+    const yeastHint = document.getElementById('yeastHint');
+    const coldDaysSelect = document.getElementById('coldDaysSelect');
+    const resetBtn = document.getElementById('resetAllBtn');
+
+    let currentBread = 'baguette';
+    let currentFerment = 'cold';
+    
+    // Yeast percentages based on fermentation time (hours)
+    const YEAST_BY_HOURS = { 
+        12: 0.35,   // 12h cold retard
+        24: 0.25,   // 24h cold
+        48: 0.18,   // 48h cold
+        72: 0.12    // 72h cold
+    };
+    const SAME_DAY_YEAST = 1.2;  // 1.2% for 3-4h room temp
+    
+    // Bread type presets (baker's percentages)
+    const breadPresets = {
+        white: { name: "🍞 White Sandwich", hydration: 62, salt: 2.0, fat: 3, eggs: 0, sugar: 4, totalDough: 1600 },
+        sourdough: { name: "🥨 Sourdough", hydration: 70, salt: 2.2, fat: 0, eggs: 0, sugar: 0, totalDough: 1800, note: "Use 20% active starter" },
+        baguette: { name: "🥖 Baguette", hydration: 65, salt: 2.0, fat: 1, eggs: 0, sugar: 0, totalDough: 1600 },
+        ciabatta: { name: "🇮🇹 Ciabatta", hydration: 78, salt: 2.2, fat: 3, eggs: 0, sugar: 1, totalDough: 1500 },
+        wholewheat: { name: "🌾 Whole Wheat", hydration: 72, salt: 2.0, fat: 2, eggs: 0, sugar: 2, totalDough: 1700 },
+        rye: { name: "🪨 Rye", hydration: 68, salt: 2.0, fat: 0, eggs: 0, sugar: 1, totalDough: 1600 },
+        brioche: { name: "🧈 Brioche", hydration: 55, salt: 1.8, fat: 12, eggs: 25, sugar: 10, totalDough: 1500 },
+        challah: { name: "✡️ Challah", hydration: 52, salt: 1.8, fat: 8, eggs: 20, sugar: 8, totalDough: 1500 },
+        focaccia: { name: "🧂 Focaccia", hydration: 72, salt: 2.5, fat: 8, eggs: 0, sugar: 2, totalDough: 1600 }
+    };
+    
+    function getAutoYeastPercent() {
+        if (currentFerment === 'cold') {
+            const hours = parseInt(coldDaysSelect.value);
+            return YEAST_BY_HOURS[hours] || 0.35;
+        }
+        return SAME_DAY_YEAST;
+    }
+    
+    function getEffectiveYeastPercent() {
+        const overrideVal = parseFloat(yeastOverride.value);
+        if (!isNaN(overrideVal) && overrideVal > 0) return overrideVal;
+        return getAutoYeastPercent();
+    }
+    
+    function updateYeastHint() {
+        const overrideVal = parseFloat(yeastOverride.value);
+        if (!isNaN(overrideVal) && overrideVal > 0) {
+            yeastHint.innerHTML = `⚡ Manual: ${overrideVal.toFixed(2)}% yeast`;
+            yeastHint.style.color = '#d4751e';
+        } else {
+            let autoVal = getAutoYeastPercent();
+            if (currentFerment === 'cold') {
+                const hours = coldDaysSelect.value;
+                yeastHint.innerHTML = `Auto: ${autoVal.toFixed(2)}% (Cold · ${hours}h retard)`;
+            } else {
+                yeastHint.innerHTML = `Auto: ${autoVal.toFixed(2)}% (Same-day · 2-6h RT)`;
+            }
+            yeastHint.style.color = '#8b5e2e';
+        }
+        calculateDough();
+    }
+    
+    function toggleColdDaysVisibility() {
+        const coldTimeRow = document.getElementById('coldTimeRow');
+        if (coldTimeRow) coldTimeRow.style.display = currentFerment === 'cold' ? 'flex' : 'none';
+    }
+    
+    function setFermentationMode(mode) {
+        currentFerment = mode;
+        document.querySelectorAll('.ferment-card').forEach(card => {
+            const cardMode = card.getAttribute('data-ferment');
+            if (cardMode === mode) card.classList.add('selected');
+            else card.classList.remove('selected');
+        });
+        toggleColdDaysVisibility();
+        if (!yeastOverride.value || parseFloat(yeastOverride.value) === 0) yeastOverride.value = '';
+        updateYeastHint();
+    }
+    
+    function resetAll() {
+        currentBread = 'baguette';
+        document.querySelectorAll('.bread-badge').forEach(badge => {
+            if (badge.getAttribute('data-bread') === 'baguette') badge.classList.add('active');
+            else badge.classList.remove('active');
+        });
+        const preset = breadPresets.baguette;
+        totalDoughInput.value = preset.totalDough;
+        hydrationInput.value = preset.hydration;
+        saltInput.value = preset.salt;
+        fatInput.value = preset.fat;
+        eggsInput.value = preset.eggs;
+        sugarInput.value = preset.sugar;
+        setFermentationMode('cold');
+        coldDaysSelect.value = '12';
+        yeastOverride.value = '';
+        updateYeastHint();
+    }
+    
+    function calculateDough() {
+        let totalDough = parseFloat(totalDoughInput.value);
+        let hydration = parseFloat(hydrationInput.value);
+        let saltPct = parseFloat(saltInput.value);
+        let yeastPct = getEffectiveYeastPercent();
+        let fatPct = parseFloat(fatInput.value);
+        let eggsPct = parseFloat(eggsInput.value);
+        let sugarPct = parseFloat(sugarInput.value);
+        
+        if (isNaN(totalDough) || totalDough < 300) totalDough = 1600;
+        if (isNaN(hydration)) hydration = 65;
+        if (isNaN(saltPct)) saltPct = 2.0;
+        if (isNaN(fatPct)) fatPct = 2;
+        if (isNaN(eggsPct)) eggsPct = 0;
+        if (isNaN(sugarPct)) sugarPct = 1;
+        
+        // Baker's math: totalDough = flour * (100 + hydration + salt + yeast + fat + eggs + sugar) / 100
+        const totalParts = 100 + hydration + saltPct + yeastPct + fatPct + eggsPct + sugarPct;
+        const flourGrams = totalDough / (totalParts / 100);
+        
+        const waterGrams = flourGrams * (hydration / 100);
+        const saltGrams = flourGrams * (saltPct / 100);
+        const yeastGrams = flourGrams * (yeastPct / 100);
+        const fatGrams = flourGrams * (fatPct / 100);
+        const eggsGrams = flourGrams * (eggsPct / 100);
+        const sugarGrams = flourGrams * (sugarPct / 100);
+        
+        const finalFlour = Math.round(flourGrams);
+        const finalWater = Math.round(waterGrams);
+        const finalSalt = Math.round(saltGrams * 10) / 10;
+        const finalYeast = Math.round(yeastGrams * 10) / 10;
+        const finalFat = Math.round(fatGrams);
+        const finalEggs = Math.round(eggsGrams);
+        const finalSugar = Math.round(sugarGrams);
+        
+        // Calculate number of eggs (1 large egg ≈ 50g)
+        const eggCount = Math.round(finalEggs / 50 * 10) / 10;
+        const eggDisplay = eggCount > 0 ? ` (≈${eggCount} eggs)` : '';
+        
+        ingredientGrid.innerHTML = `
+            <div class="ingredient-card"><div class="label">🌾 Flour (100%)</div><div class="value">${finalFlour}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">💧 Water (${hydration}%)</div><div class="value">${finalWater}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🧂 Salt (${saltPct}%)</div><div class="value">${finalSalt}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🦠 Yeast (${yeastPct.toFixed(2)}%)</div><div class="value">${finalYeast}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🫗 Fat (${fatPct}%)</div><div class="value">${finalFat}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🥚 Eggs (${eggsPct}%)${eggDisplay}</div><div class="value">${finalEggs}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🍬 Sugar (${sugarPct}%)</div><div class="value">${finalSugar}<span class="unit">g</span></div></div>
+        `;
+        
+        let fermentLabel = '';
+        if (currentFerment === 'cold') {
+            const hours = coldDaysSelect.value;
+            fermentLabel = `❄️ Cold Retard · ${hours} hours in fridge + final RT proof (1-3h)`;
+        } else {
+            fermentLabel = `🔥 Same-Day · Room temperature proof (2-6 hours)`;
+        }
+        
+        const breadName = breadPresets[currentBread]?.name || "Artisan Bread";
+        
+        infoRow.innerHTML = `
+            <span>🍞 ${breadName}</span>
+            <span>${fermentLabel}</span>
+            <span>⚖️ Total dough: <strong>${totalDough} g</strong></span>
+            <span>🌾 Flour: <strong>${finalFlour} g</strong></span>
+        `;
+    }
+    
+    // Event Bindings
+    document.querySelectorAll('.ferment-card').forEach(card => {
+        card.addEventListener('click', () => setFermentationMode(card.getAttribute('data-ferment')));
+    });
+    
+    coldDaysSelect.addEventListener('change', () => { if (currentFerment === 'cold') updateYeastHint(); });
+    
+    document.querySelectorAll('.bread-badge').forEach(badge => {
+        badge.addEventListener('click', function() {
+            document.querySelectorAll('.bread-badge').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentBread = this.getAttribute('data-bread');
+            const preset = breadPresets[currentBread];
+            totalDoughInput.value = preset.totalDough;
+            hydrationInput.value = preset.hydration;
+            saltInput.value = preset.salt;
+            fatInput.value = preset.fat;
+            eggsInput.value = preset.eggs;
+            sugarInput.value = preset.sugar;
+            calculateDough();
+        });
+    });
+    
+    resetBtn.addEventListener('click', resetAll);
+    yeastOverride.addEventListener('input', () => updateYeastHint());
+    
+    [totalDoughInput, hydrationInput, saltInput, fatInput, eggsInput, sugarInput].forEach(input => {
+        input.addEventListener('input', () => calculateDough());
+    });
+    
+    // Initialize
+    setFermentationMode('cold');
+    coldDaysSelect.value = '12';
+    calculateDough();
+</script>
+</body>
+</html>

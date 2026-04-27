@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Professional Pizza Dough Calculator | Thickness Factor Method</title>
+    <meta name="description" content="Professional pizza dough calculator using the Thickness Factor method. Calculate exact ingredient weights for Neapolitan, New York, Pan, and Deep Dish pizzas. Cold fermentation or same-day.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5efe6 0%, #e8dfd3 100%);
+            min-height: 100vh;
+            padding: 40px 24px;
+            color: #2c2418;
+        }
+
+        .page-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #d4451e 0%, #2d5a2c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #6b5a4a;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #2d241a;
+            color: white;
+            padding: 20px 28px;
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .card-header p {
+            opacity: 0.7;
+            font-size: 0.75rem;
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .reset-btn {
+            background: #2d5a2c;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: white;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #1e401e;
+        }
+
+        .style-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .style-badge {
+            background: #f0ebe4;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #6b5a4a;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .style-badge.active {
+            background: #d4451e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(212,69,30,0.3);
+        }
+
+        .ferment-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .ferment-card {
+            flex: 1;
+            background: #f8f3ed;
+            border-radius: 20px;
+            padding: 14px 18px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .ferment-card.selected {
+            border-color: #d4451e;
+            background: #fff5ed;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .ferment-card h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .ferment-card p {
+            font-size: 0.65rem;
+            color: #6b5a4a;
+            margin-bottom: 8px;
+        }
+
+        .yeast-range {
+            background: #e8dfd3;
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 0.6rem;
+            font-family: monospace;
+            display: inline-block;
+        }
+
+        .cold-time-row {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #ddd0bc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cold-time-row label {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .cold-time-row select {
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #ddd0bc;
+            background: white;
+            font-size: 0.75rem;
+            font-family: inherit;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #6b5a4a;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            padding: 10px 12px;
+            border: 2px solid #e8dfd3;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #d4451e;
+        }
+
+        .yeast-hint {
+            font-size: 0.55rem;
+            color: #2d5a2c;
+            margin-top: 4px;
+        }
+
+        .tf-container {
+            background: #f8f3ed;
+            padding: 18px 22px;
+            border-radius: 20px;
+            margin-bottom: 28px;
+        }
+
+        .tf-container label {
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .tf-slider {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #e8dfd3;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .tf-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #d4451e;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+
+        .tf-value {
+            background: #d4451e;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .tf-reference {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 0.6rem;
+            color: #6b5a4a;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #1a2a1a 0%, #0d1a0d 100%);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .results h3 {
+            color: #e8d5b5;
+            font-size: 1rem;
+            margin-bottom: 18px;
+        }
+
+        .ingredient-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .ingredient-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 10px 12px;
+            text-align: center;
+            transition: transform 0.1s;
+        }
+
+        .ingredient-card .label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b8a87c;
+            margin-bottom: 4px;
+        }
+
+        .ingredient-card .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            font-family: monospace;
+        }
+
+        .ingredient-card .unit {
+            font-size: 0.6rem;
+            color: #b8a87c;
+            margin-left: 2px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.7rem;
+            color: #c8bc9a;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.65rem;
+            color: #6b5a4a;
+        }
+
+        @media (max-width: 600px) {
+            .card-body {
+                padding: 18px;
+            }
+            .ingredient-card .value {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page-container">
+    <div class="header">
+        <h1>🍕 Professional Pizza Dough Calculator</h1>
+        <p>Thickness Factor Method · Corrected g/in² · Cold or Same-Day Fermentation</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>⚙️ Dough Configuration</h2>
+            <p>Select style · Adjust parameters · Get precise recipe</p>
+        </div>
+        <div class="card-body">
+            <div class="top-bar">
+                <button id="resetAllBtn" class="reset-btn">⟳ Reset to Defaults</button>
+            </div>
+
+            <div class="style-badges">
+                <button class="style-badge" data-style="neapolitan">🇮🇹 Neapolitan</button>
+                <button class="style-badge active" data-style="ny">🗽 New York</button>
+                <button class="style-badge" data-style="thin">🍕 Thin & Crispy</button>
+                <button class="style-badge" data-style="pan">📦 Pan / Sicilian</button>
+                <button class="style-badge" data-style="deepdish">🍕 Deep Dish</button>
+            </div>
+
+            <div class="ferment-row" id="fermentSelector">
+                <div class="ferment-card cold selected" data-ferment="cold">
+                    <h4>❄️ Cold Fermentation</h4>
+                    <p>1-5 days in refrigerator</p>
+                    <span class="yeast-range">Yeast: 0.1–0.3%</span>
+                    <div class="cold-time-row" id="coldTimeRow">
+                        <label>📅 Time:</label>
+                        <select id="coldDaysSelect">
+                            <option value="1" selected>1 day (24h) ★</option>
+                            <option value="2">2 days (48h)</option>
+                            <option value="3">3 days (72h)</option>
+                            <option value="4">4 days (96h)</option>
+                            <option value="5">5 days (120h)</option>
+                        </select>
+                        <span style="font-size:0.55rem;">+ RT proof 2-5h</span>
+                    </div>
+                </div>
+                <div class="ferment-card rt" data-ferment="same-day">
+                    <h4>🔥 Same-Day / Room Temp</h4>
+                    <p>4-12 hours at room temperature</p>
+                    <span class="yeast-range">Yeast: 0.5–1.5%</span>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>📏 Diameter (inches)</label>
+                    <input type="number" id="diameter" value="12" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>🔢 Number of pizzas</label>
+                    <input type="number" id="numPizzas" value="4" step="1" min="1" max="20">
+                </div>
+                <div class="input-group">
+                    <label>💧 Hydration (%)</label>
+                    <input type="number" id="hydration" value="62" step="1" min="50" max="80">
+                </div>
+                <div class="input-group">
+                    <label>🧂 Salt (%)</label>
+                    <input type="number" id="salt" value="2.5" step="0.1" min="1.5" max="4">
+                </div>
+                <div class="input-group">
+                    <label>🦠 Yeast (%)*</label>
+                    <input type="number" id="yeastOverride" value="" step="0.1" placeholder="Auto">
+                    <div id="yeastHint" class="yeast-hint">Auto: 0.40% (1-day cold)</div>
+                </div>
+                <div class="input-group">
+                    <label>🫗 Oil (%)</label>
+                    <input type="number" id="oil" value="2" step="0.5" min="0" max="10">
+                </div>
+                <div class="input-group">
+                    <label>🍬 Sugar (%)</label>
+                    <input type="number" id="sugar" value="1.5" step="0.5" min="0" max="5">
+                </div>
+            </div>
+
+            <div class="tf-container">
+                <label>📐 Thickness Factor <span style="font-weight:normal;">(grams per square inch)</span></label>
+                <input type="range" id="tfSlider" class="tf-slider" min="1.5" max="5.0" step="0.01" value="2.41">
+                <div><span id="tfValue" class="tf-value">2.41</span> g/in²</div>
+                <div class="tf-reference">
+                    <span>▸ 1.8-2.0: Cracker thin</span>
+                    <span>▸ 2.0-2.3: Neapolitan</span>
+                    <span>▸ 2.3-2.6: New York ★</span>
+                    <span>▸ 3.0-3.5: Pan</span>
+                    <span>▸ 4.0-5.0: Deep Dish</span>
+                </div>
+            </div>
+
+            <div class="results">
+                <h3>📋 Dough Recipe — All weights in grams</h3>
+                <div class="ingredient-grid" id="ingredientGrid"></div>
+                <div class="info-row" id="infoRow"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>TF reference (g/in²):</strong> Neapolitan 2.13 | New York 2.41 | Thin 1.84 | Pan 3.26 | Deep Dish 4.39<br>
+        Formula: Dough weight (g) = π × (diameter/2)² × TF. Baker's percentages relative to flour.<br>
+        Longer cold fermentation = less yeast. Always add a final room temperature proof of 2-5 hours after balling.</p>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const diameterInput = document.getElementById('diameter');
+    const numPizzasInput = document.getElementById('numPizzas');
+    const hydrationInput = document.getElementById('hydration');
+    const saltInput = document.getElementById('salt');
+    const yeastOverride = document.getElementById('yeastOverride');
+    const oilInput = document.getElementById('oil');
+    const sugarInput = document.getElementById('sugar');
+    const tfSlider = document.getElementById('tfSlider');
+    const tfValue = document.getElementById('tfValue');
+    const ingredientGrid = document.getElementById('ingredientGrid');
+    const infoRow = document.getElementById('infoRow');
+    const yeastHint = document.getElementById('yeastHint');
+    const coldDaysSelect = document.getElementById('coldDaysSelect');
+    const resetBtn = document.getElementById('resetAllBtn');
+
+    let currentStyle = 'ny';
+    let currentFerment = 'cold';
+    
+    // Yeast percentages by cold ferment duration
+    const YEAST_BY_DAYS = { 1: 0.40, 2: 0.30, 3: 0.25, 4: 0.18, 5: 0.12 };
+    const SAME_DAY_YEAST = 0.9;
+    
+    // CORRECTED Thickness Factors in GRAMS per SQUARE INCH
+    const styleTF = { neapolitan: 2.13, ny: 2.41, thin: 1.84, pan: 3.26, deepdish: 4.39 };
+    
+    // Style defaults
+    const styleDefaults = {
+        neapolitan: { hydration: 58, salt: 2.5, oil: 0, sugar: 0, diameter: 11, tf: 2.13 },
+        ny: { hydration: 62, salt: 2.5, oil: 2, sugar: 1.5, diameter: 12, tf: 2.41 },
+        thin: { hydration: 55, salt: 2.2, oil: 3, sugar: 1, diameter: 12, tf: 1.84 },
+        pan: { hydration: 68, salt: 2.0, oil: 4, sugar: 2, diameter: 12, tf: 3.26 },
+        deepdish: { hydration: 65, salt: 2.0, oil: 5, sugar: 2.5, diameter: 10, tf: 4.39 }
+    };
+    
+    function getAutoYeastPercent() {
+        if (currentFerment === 'cold') return YEAST_BY_DAYS[parseInt(coldDaysSelect.value)] || 0.40;
+        return SAME_DAY_YEAST;
+    }
+    
+    function getEffectiveYeastPercent() {
+        const overrideVal = parseFloat(yeastOverride.value);
+        if (!isNaN(overrideVal) && overrideVal > 0) return overrideVal;
+        return getAutoYeastPercent();
+    }
+    
+    function updateYeastHint() {
+        const overrideVal = parseFloat(yeastOverride.value);
+        if (!isNaN(overrideVal) && overrideVal > 0) {
+            yeastHint.innerHTML = `⚡ Manual: ${overrideVal.toFixed(2)}% yeast`;
+            yeastHint.style.color = '#d4751e';
+        } else {
+            let autoVal = getAutoYeastPercent();
+            if (currentFerment === 'cold') {
+                const days = coldDaysSelect.value;
+                yeastHint.innerHTML = `Auto: ${autoVal.toFixed(2)}% (Cold · ${days} day${days > 1 ? 's' : ''} ferment)`;
+            } else {
+                yeastHint.innerHTML = `Auto: ${autoVal.toFixed(2)}% (Same-day · 4-12h RT)`;
+            }
+            yeastHint.style.color = '#2d5a2c';
+        }
+        calculateDough();
+    }
+    
+    function toggleColdDaysVisibility() {
+        const coldTimeRow = document.getElementById('coldTimeRow');
+        if (coldTimeRow) coldTimeRow.style.display = currentFerment === 'cold' ? 'flex' : 'none';
+    }
+    
+    function setFermentationMode(mode) {
+        currentFerment = mode;
+        document.querySelectorAll('.ferment-card').forEach(card => {
+            const cardMode = card.getAttribute('data-ferment');
+            if (cardMode === mode) card.classList.add('selected');
+            else card.classList.remove('selected');
+        });
+        toggleColdDaysVisibility();
+        if (!yeastOverride.value || parseFloat(yeastOverride.value) === 0) yeastOverride.value = '';
+        updateYeastHint();
+    }
+    
+    function resetAll() {
+        currentStyle = 'ny';
+        document.querySelectorAll('.style-badge').forEach(badge => {
+            if (badge.getAttribute('data-style') === 'ny') badge.classList.add('active');
+            else badge.classList.remove('active');
+        });
+        const defaults = styleDefaults.ny;
+        hydrationInput.value = defaults.hydration;
+        saltInput.value = defaults.salt;
+        oilInput.value = defaults.oil;
+        sugarInput.value = defaults.sugar;
+        diameterInput.value = defaults.diameter;
+        setFermentationMode('cold');
+        coldDaysSelect.value = '1';
+        tfSlider.value = defaults.tf;
+        tfValue.textContent = defaults.tf.toFixed(2);
+        yeastOverride.value = '';
+        numPizzasInput.value = '4';
+        updateYeastHint();
+    }
+    
+    function calculateAreaSqIn(diameterInches) {
+        const radius = diameterInches / 2;
+        return Math.PI * radius * radius;
+    }
+    
+    function calculateDough() {
+        let diameterInches = parseFloat(diameterInput.value);
+        let numPizzas = parseInt(numPizzasInput.value);
+        let hydration = parseFloat(hydrationInput.value);
+        let saltPct = parseFloat(saltInput.value);
+        let yeastPct = getEffectiveYeastPercent();
+        let oilPct = parseFloat(oilInput.value);
+        let sugarPct = parseFloat(sugarInput.value);
+        let tf = parseFloat(tfSlider.value);
+        
+        if (isNaN(diameterInches) || diameterInches < 4) diameterInches = 12;
+        if (isNaN(numPizzas) || numPizzas < 1) numPizzas = 4;
+        if (isNaN(hydration)) hydration = 62;
+        if (isNaN(saltPct)) saltPct = 2.5;
+        if (isNaN(oilPct)) oilPct = 2;
+        if (isNaN(sugarPct)) sugarPct = 1.5;
+        if (isNaN(tf)) tf = 2.41;
+        
+        const areaSqIn = calculateAreaSqIn(diameterInches);
+        const doughWeightPerPizzaGrams = areaSqIn * tf;
+        const totalDoughGrams = doughWeightPerPizzaGrams * numPizzas;
+        
+        const totalParts = 100 + hydration + saltPct + yeastPct + oilPct + sugarPct;
+        const flourGrams = totalDoughGrams / (totalParts / 100);
+        
+        const waterGrams = flourGrams * (hydration / 100);
+        const saltGrams = flourGrams * (saltPct / 100);
+        const yeastGrams = flourGrams * (yeastPct / 100);
+        const oilGrams = flourGrams * (oilPct / 100);
+        const sugarGrams = flourGrams * (sugarPct / 100);
+        
+        const finalFlour = Math.round(flourGrams);
+        const finalWater = Math.round(waterGrams);
+        const finalSalt = Math.round(saltGrams * 10) / 10;
+        const finalYeast = Math.round(yeastGrams * 10) / 10;
+        const finalOil = Math.round(oilGrams);
+        const finalSugar = Math.round(sugarGrams);
+        const finalTotalDough = Math.round(totalDoughGrams);
+        const finalPerPizza = Math.round(doughWeightPerPizzaGrams);
+        
+        // RESULTS WITH OIL BOTTLE ICON (🫗) which has better cross-platform support
+        ingredientGrid.innerHTML = `
+            <div class="ingredient-card"><div class="label">🌾 Flour (100%)</div><div class="value">${finalFlour}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">💧 Water (${hydration}%)</div><div class="value">${finalWater}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🧂 Salt (${saltPct}%)</div><div class="value">${finalSalt}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🦠 Yeast (${yeastPct.toFixed(2)}%)</div><div class="value">${finalYeast}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🫗 Oil (${oilPct}%)</div><div class="value">${finalOil}<span class="unit">g</span></div></div>
+            <div class="ingredient-card"><div class="label">🍬 Sugar (${sugarPct}%)</div><div class="value">${finalSugar}<span class="unit">g</span></div></div>
+        `;
+        
+        let fermentLabel = '';
+        if (currentFerment === 'cold') {
+            const days = coldDaysSelect.value;
+            fermentLabel = `❄️ Cold Fermentation · ${days} day${days > 1 ? 's' : ''} in fridge + final RT proof (2-5h)`;
+        } else {
+            fermentLabel = `🔥 Same-Day / Room Temperature (4-12 hours)`;
+        }
+        
+        infoRow.innerHTML = `
+            <span>🍕 ${fermentLabel}</span>
+            <span>⚖️ Dough ball (${diameterInches}"): <strong>${finalPerPizza} g</strong></span>
+            <span>📦 Total (${numPizzas} pizzas): <strong>${finalTotalDough} g</strong></span>
+            <span>📐 TF: ${tf.toFixed(2)} g/in²</span>
+        `;
+    }
+    
+    // Event Bindings
+    document.querySelectorAll('.ferment-card').forEach(card => {
+        card.addEventListener('click', () => setFermentationMode(card.getAttribute('data-ferment')));
+    });
+    
+    coldDaysSelect.addEventListener('change', () => { if (currentFerment === 'cold') updateYeastHint(); });
+    
+    document.querySelectorAll('.style-badge').forEach(badge => {
+        badge.addEventListener('click', function() {
+            document.querySelectorAll('.style-badge').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentStyle = this.getAttribute('data-style');
+            const defaults = styleDefaults[currentStyle];
+            hydrationInput.value = defaults.hydration;
+            saltInput.value = defaults.salt;
+            oilInput.value = defaults.oil;
+            sugarInput.value = defaults.sugar;
+            diameterInput.value = defaults.diameter;
+            tfSlider.value = defaults.tf;
+            tfValue.textContent = defaults.tf.toFixed(2);
+            calculateDough();
+        });
+    });
+    
+    tfSlider.addEventListener('input', function() {
+        tfValue.textContent = parseFloat(tfSlider.value).toFixed(2);
+        calculateDough();
+    });
+    
+    resetBtn.addEventListener('click', resetAll);
+    yeastOverride.addEventListener('input', () => updateYeastHint());
+    
+    [diameterInput, numPizzasInput, hydrationInput, saltInput, oilInput, sugarInput].forEach(input => {
+        input.addEventListener('input', () => calculateDough());
+    });
+    
+    // Initialize
+    setFermentationMode('cold');
+    coldDaysSelect.value = '1';
+    numPizzasInput.value = '4';
+    calculateDough();
+</script>
+</body>
+</html>
